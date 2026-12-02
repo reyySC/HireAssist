@@ -1,78 +1,145 @@
-# HireAssist
+# Milacron People Hub
 
-An HR onboarding dashboard for People Ops teams and new hires. It's a single HTML file with no build step, no backend, and no dependencies.
+A static new-hire portal for Milacron employees — orientation slides, Dayforce setup guides, HR contact info, and an onboarding checklist. Hosted free on GitHub Pages.
 
-**Live demo:** https://onboardingassist.netlify.app
+**Live site:** `https://reyySC.github.io/milacron-peoplehub/`
+*(update this once you deploy)*
 
-![HireAssist dashboard](docs/screenshot-dashboard.png)
+---
 
-> **Demo data only.** Every company, person, email, and document in this repo is fictional ("Acme Corp"). The legal forms are sample templates, not legal advice.
+## Tech stack
 
-## Features
-
-| Area | What it does |
+| Layer | Tool |
 |---|---|
-| **Dashboard** | Headcount, open requisitions, pending documents, 401(k) enrollment, tasks, and announcements |
-| **Employees and Onboarding** | Searchable directory and per-hire onboarding progress |
-| **Orientation** | A slide deck with a full-screen presenter mode (← → to move, F for fullscreen, Esc to exit). You can upload, edit, and delete slides |
-| **Dayforce Setup** | Seven step-by-step guides for new hires, with progress tracking |
-| **Sign Forms** | Fill in and e-sign new-hire forms, view all submissions as HR, and print or save as PDF |
-| **DocuSign** | Envelope tracking with status tabs, search, a webhook config view, and a simulated incoming event |
-| **Payroll, Benefits, Documents** | Plan cards, an FAQ preview, and a document library |
-| **Ada (AI assistant)** | A chat widget that answers from the Knowledge Base and logs unanswered questions for HR to fill in |
+| Markup | HTML5 |
+| Styles | Vanilla CSS (no frameworks) |
+| Scripts | Vanilla JavaScript (no frameworks, no build step) |
+| Hosting | GitHub Pages (free, forever) |
+| Deployment | `git push` → auto-publishes in ~60 seconds |
+| Data | Content lives in `js/config.js` as a plain JavaScript object |
+| Slides | Stored as `.jpg` files in `assets/slides/`, metadata in `assets/slides-meta.json` |
 
-## Sign-in and roles
+**Why no backend?** Everything on this site is public information or stored per-user in each browser's local storage. There is no server, no database, no login. This makes it free to host, impossible to break, and easy to understand.
 
-| Demo account | Email | Password |
-|---|---|---|
-| HR admin | `hr@example.com` | `Demo-HR-2026` |
-| Candidate | `jordan@example.com` | `Demo-Jordan-2026` |
-| Candidate | `sam@example.com` | `Demo-Sam-2026` |
+---
 
-You can also create a new candidate account from the sign-in screen.
+## Project structure
 
-- **Candidates** see their own portal: a checklist, Orientation, Dayforce Setup, Sign Forms, Payroll, Benefits, and the Knowledge Base.
-- **HR** sees the full dashboard, including **Sign Forms → HR view**, which lists every candidate's submissions.
-- **Encryption:** passwords are never stored. PBKDF2-SHA256 (210k rounds) turns each password into an AES-256-GCM key, and that key encrypts the account's own data. Each signed form is also encrypted to HR's public key (ECDH P-256), so only the HR account can read the shared copies.
-- **Limits on guessing:** 5 wrong passwords lock that email for 60 seconds. Sessions end after 30 minutes idle or when the tab closes.
-- **Phones:** the layout works on phones. The sidebar becomes a slide-out menu, and you can sign forms with your finger.
-
-### Going to production
-This is **demo-grade**. Data lives only in each browser's `localStorage`, so accounts don't sync between devices, and HR only sees submissions made on the same device. For real candidates, use server-side auth and a database with per-user access rules. Examples are Supabase Auth with Row Level Security, or Firebase Auth with Firestore rules. Also remove the demo accounts in `Auth.DEMO`.
-
-## Run it locally
-
-```bash
-git clone https://github.com/reyySC/HireAssist.git
-cd HireAssist
-python3 -m http.server 8000   # then open http://localhost:8000
+```
+milacron-peoplehub/
+├── index.html              # Dashboard (landing page) — checklist + HR contact
+├── orientation.html        # 24-slide orientation deck
+├── dayforce.html           # Step-by-step Dayforce setup guides
+├── payroll-setup.html      # Payroll info (points to Dayforce)
+├── hr-team.html            # HR contact page
+│
+├── css/
+│   └── styles.css          # All styles (shared across every page)
+│
+├── js/
+│   ├── config.js           # ← EDIT THIS to update HR info, checklist, guides
+│   ├── app.js              # Topbar + sidebar + shared helpers
+│   ├── orientation.js      # Slide grid + fullscreen presentation mode
+│   └── dayforce.js         # Dayforce guide list + content panel
+│
+├── assets/
+│   ├── slides-meta.json    # List of slides (number, title, category, filename)
+│   └── slides/
+│       ├── slide-01.jpg
+│       ├── slide-02.jpg
+│       └── ... (24 total)
+│
+└── README.md               # This file
 ```
 
-Sign-in needs a secure context (https or localhost), so use a local server rather than double-clicking the file.
+---
 
-## How it works
+## Hosting it on GitHub Pages — step by step
 
-- **One file.** All HTML, CSS, and JavaScript live in `index.html`. Fonts load from Google Fonts.
-- **No server.** Accounts and signed forms are saved, encrypted, in the browser's `localStorage` on that device only.
-- **Ada** matches questions to Knowledge Base entries by keyword overlap. Nothing is sent to an AI API.
-- **Integrations are mocked.** The DocuSign webhook URL and envelopes are sample data. The Dayforce guides contain instructions only.
+### First-time setup (do this once)
 
-## Customize for your organization
+1. **Create a GitHub account** at [github.com](https://github.com) if you don't have one.
 
-1. **Company name:** search and replace `Acme Corp` and `example.com`.
-2. **Slides:** set `img:"assets/slides/01.png"` (or any image URL) in `orientationSlides`. Slots without an image show a generated placeholder.
-3. **Dayforce screenshots:** set `"img"` and `"imgs[].src"` in `dayforceGuides` the same way.
-4. **Knowledge Base:** edit the `kb` array. Ada uses the new answers right away.
-5. **Legal forms:** replace the sample text in the `sfPrint*` functions with your organization's approved language.
+2. **Create a new repository.** Click the `+` in the top right of GitHub → **New repository**.
+   - Name: `milacron-peoplehub` (or any name you like)
+   - Visibility: **Public** (required for free GitHub Pages)
+   - Check **Add a README file** (you'll replace it)
+   - Click **Create repository**
 
-⚠️ Never commit real employee data, internal slides, or login and password formats to a public repo.
+3. **Upload all the files from this folder.**
+   - On the repo page, click **Add file → Upload files**
+   - Drag the entire contents of this folder (not the folder itself — the files INSIDE it)
+   - Scroll to the bottom and click **Commit changes**
 
-## Roadmap ideas
+4. **Turn on GitHub Pages.**
+   - Click **Settings** at the top of the repo
+   - In the left sidebar, click **Pages**
+   - Under "Source", choose **Deploy from a branch**
+   - Branch: `main`, folder: `/ (root)`
+   - Click **Save**
 
-- A real backend (for example Supabase or Firebase) in place of `localStorage`
-- A live DocuSign Connect webhook receiver
-- An LLM-backed Ada with retrieval over the Knowledge Base
+5. **Wait about 60 seconds.** Refresh the Pages settings page. You'll see a green box with your live URL: `https://YOUR-USERNAME.github.io/milacron-peoplehub/`
+
+6. **Share the URL** with Milacron employees. It works on any phone, laptop, or tablet.
+
+### You're done. The site is hosted independently — forever, free.
+
+---
+
+## Updating the site (after it's live)
+
+To update content, you edit files directly on GitHub in your browser:
+
+### To update HR contact info
+1. Open `js/config.js` on GitHub
+2. Click the pencil icon (top-right of the file view)
+3. Change the values inside `hrContact: { ... }`
+4. Scroll down, click **Commit changes**
+5. Wait ~60 seconds — the live site updates automatically
+
+### To add/remove a checklist item
+1. Open `js/config.js`
+2. Edit the `checklist: [ ... ]` array
+3. Commit
+
+### To replace a slide
+1. Rasterize your new slide as a `.jpg` named `slide-05.jpg` (or whatever number)
+2. In the repo, go to `assets/slides/`
+3. Click **Add file → Upload files**
+4. Upload the new file (it will replace the old one if names match)
+5. Commit
+
+### To change a Dayforce guide
+1. Open `js/config.js`
+2. Find the matching `dayforceGuides` entry
+3. Edit the `steps`, `callout`, `title`, etc.
+4. Commit
+
+---
+
+## Running the site locally (for testing changes before committing)
+
+You need Python installed (it comes with Mac and most Linux systems; Windows users can install it from [python.org](https://python.org)).
+
+```bash
+cd milacron-peoplehub
+python3 -m http.server 8000
+```
+
+Then open [http://localhost:8000](http://localhost:8000) in your browser.
+
+(You can't just double-click `index.html` because browsers block the slide images from loading when opened from the file system. The tiny local web server above fixes that.)
+
+---
+
+## Who to contact
+
+- **Technical issues with the site:** The person who set this up for you.
+- **Content updates (HR info, checklist, guides):** Anyone with repo access can edit `js/config.js` on GitHub directly.
+- **Milacron HR questions:** Jaida Mason (contact info on the site).
+
+---
 
 ## License
 
-[MIT](LICENSE) © 2026 Shreya Chandra
+Internal use only — © Milacron.

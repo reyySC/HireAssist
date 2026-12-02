@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HR Team · Milacron People Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <main class="app-main" id="app-root">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">HR Team</h1>
+        <p class="page-sub">Reach out to HR for any onboarding or employment-related questions.</p>
+      </div>
+    </div>
+
+    <div class="card" style="max-width:520px;">
+      <div class="section-title" id="hrCardTitle"></div>
+      <p style="font-size:13px; color:var(--ink-500); margin:0 0 16px;" id="hrCardSubtitle"></p>
+      <div class="hr-info-grid">
+        <div class="hr-field">
+          <div class="hr-label">Email</div>
+          <div class="hr-value"><a id="hrEmail" href="#"></a></div>
+        </div>
+        <div class="hr-field">
+          <div class="hr-label">Phone</div>
+          <div class="hr-value"><a id="hrPhone" href="#"></a></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const h = SITE_CONFIG.hrContact;
+      document.getElementById("hrCardTitle").textContent = h.name;
+      document.getElementById("hrCardSubtitle").textContent = h.title;
+      const email = document.getElementById("hrEmail");
+      email.textContent = h.email;
+      email.href = "mailto:" + h.email;
+      const phone = document.getElementById("hrPhone");
+      phone.textContent = h.phone;
+      phone.href = "tel:" + h.phone.replace(/[^0-9+]/g, "");
+    });
+  </script>
+</body>
+</html>

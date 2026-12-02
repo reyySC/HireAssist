@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orientation · Milacron People Hub</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <main class="app-main" id="app-root">
+    <div class="page-head">
+      <div>
+        <h1 class="page-title">New Employee Orientation</h1>
+        <p class="page-sub">The 2026 Milacron onboarding deck — company, benefits, and policies.</p>
+      </div>
+      <div class="page-actions">
+        <button class="btn primary" onclick="startPresent(0)">▶ Present</button>
+      </div>
+    </div>
+
+    <div class="deck-toolbar">
+      <div class="deck-meta"><b id="deckCount">24</b> slides · Click any slide to view full screen</div>
+      <div class="deck-spacer"></div>
+      <label style="font-size:12px; color:var(--ink-600); font-weight:600;">Filter</label>
+      <select class="deck-cat-filter" id="deckCatFilter"></select>
+    </div>
+
+    <div class="slides-grid" id="slidesGrid"></div>
+  </main>
+
+  <!-- Fullscreen presentation overlay -->
+  <div class="presentation" id="presentation">
+    <button class="present-close" onclick="closePresent()">✕</button>
+    <img id="presentImg" class="present-slide" alt="Slide">
+    <div class="present-controls">
+      <button onclick="prevSlide()">‹</button>
+      <span id="presentCounter">1 / 24</span>
+      <button onclick="nextSlide()">›</button>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/orientation.js"></script>
+</body>
+</html>
